@@ -1,0 +1,39 @@
+name: Build Standalone App
+
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-module-version: '3.10'
+
+    - name: Install Tools
+      run: |
+        pip install pyinstaller streamlit pandas openpyxl
+
+    - name: Compile App Package
+      run: |
+        pyinstaller --name="Chuski_Candy_Billing" --onedir app.py
+
+    - name: Compress App Folder to ZIP
+      run: |
+        powershell Compress-Archive -Path dist/Chuski_Candy_Billing -DestinationPath Chuski_Candy_Billing_v1.0.zip
+
+    - name: Upload Package Asset to GitHub Releases
+      uses: softprops/action-gh-releases@v1
+      with:
+        tag_name: v1.0.0
+        name: Chuski Candy Billing App Release v1.0.0
+        files: Chuski_Candy_Billing_v1.0.zip
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
